@@ -29,6 +29,11 @@ move held money or change what an agent authorized (see "The gateway"). An agent
 many calls with one deposit in the session contract. Every call is still proved, and the verifier
 signs each batch of results (see "Sessions").
 
+The figure contract (`contracts/figure`) has none of these parties. It pays for a figure by comparing
+the vendor's answer with First Print's oracle, whose keys are all this repository's author's in its
+current version. What that oracle checks, and what it leaves to trust, is in
+[its own trust model](https://github.com/bilgin-kocak/first-print/blob/main/docs/TRUST_MODEL.md).
+
 ## Parties
 
 | Party | Role | Holds a key? |

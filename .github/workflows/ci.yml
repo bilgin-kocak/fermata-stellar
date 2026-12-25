@@ -51,6 +51,7 @@ jobs:
         run: |
           stellar contract build --package fermata-escrow
           stellar contract build --package fermata-session
+          stellar contract build --package fermata-figure
 
       - name: What settle_batch costs, measured on the session wasm
         run: cargo test -p fermata-session cost -- --ignored --nocapture

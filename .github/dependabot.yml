@@ -15,7 +15,7 @@ updates:
       actions:
         patterns: ["*"]
 
-  # The root workspace: contracts/escrow, contracts/session and crates/fermata-verdict. No majors:
+  # The root workspace: the contracts and crates/fermata-verdict. No majors:
   # the signing and hashing crates (ed25519-dalek, sha2, sha3, stellar-strkey) stay on the versions
   # soroban-sdk and the attestor use, so they move by hand together with soroban-sdk.
   - package-ecosystem: cargo

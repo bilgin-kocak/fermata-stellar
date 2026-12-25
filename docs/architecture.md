@@ -10,6 +10,7 @@ the gateway work on Stellar, and where the later work attaches. Differences from
 |---|---|---|
 | `contracts/escrow` | The Soroban escrow: a port of `FermataEscrow.sol` (Rust, `soroban-sdk` 29.0.1, 19.6 KB of Wasm) | M0, tested |
 | `contracts/session` | The session contract: one deposit for many calls of a service, settled in batches the verifier signs; it reads the escrow's registry, fee and treasury (22.6 KB of Wasm). New in this repository | M2 phase 1, tested |
+| `contracts/figure` | Pays for an official figure if First Print's oracle has the same one: the agent's hold, the vendor's answer, one call to the oracle (12.8 KB of Wasm). New in this repository | Tested, and run on testnet |
 | `crates/fermata-verdict` | Verdict encoding, Ed25519 signing and strict verification, service-id derivation, registration hashes (ported from Fermata's attestor), the session encodings (tickets, entries, statements, call ids, the sample), and a CLI | M0 and M2 phase 1, tested |
 | `apps/attestor` | `fermata-attest`: the TLSNotary prover, notary and verifier from Fermata, reading the Soroban escrow and signing with `fermata-verdict`; its own workspace (Rust 1.95.0, TLSNotary `v0.1.0-alpha.15`). M2 phase 1: it proves the calls of sessions and signs their batch statements | M1 and M2 phase 1, tested with real MPC-TLS sessions |
 | `apps/vendor` | Fermata's demo vendor: a TLS 1.2 quote API with failure modes (500, truncated JSON, cut connection, hang) | M1, unchanged |

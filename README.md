@@ -137,12 +137,36 @@ How the parts map from Tempo:
 Details: [`docs/architecture.md`](docs/architecture.md#sessions-milestone-2-phase-1) and section 10
 of [`docs/session-escrow.md`](docs/session-escrow.md#10-phase-1-specification).
 
+## Paying for a figure
+
+A proof of delivery shows what an API answered, not whether the answer is true. For a figure that an
+agency publishes, a contract can check that by itself. `contracts/figure` does, with
+[First Print](https://github.com/bilgin-kocak/first-print): an oracle for official figures, by the
+same author, that keeps every version an agency has published.
+
+1. The agent's payment waits in the contract together with its question: which series, which period,
+   **which published version**, and how far off the answer may be.
+2. The vendor answers on chain, once.
+3. Anyone settles. The contract asks First Print for that version of the figure and compares. An
+   answer that is close enough pays the vendor. A wrong one, or none in time, refunds the agent.
+
+Fermata's verifier, notary and attestor have no part in this, and there is no owner or fee. The
+contract trusts First Print's oracle instead (see [Trust model](#trust-model)).
+
+The question names the version because agencies revise. The US Bureau of Economic Analysis first put
+growth in the third quarter of 2026 at 3.4 %, and a month later at 4.3 %. An API that still serves
+the old figure is not paid when the question is about the second estimate.
+
+A published figure is free to read from the oracle, so nobody needs to pay for that. The contract is
+for what isn't there yet: a **forecast**, given before the release and paid if it came close enough.
+
 ## Status
 
 | Capability | Status |
 |---|---|
 | Escrow: `register_service`, `hold`, `settle`, `claim_timeout`, fee and treasury administration, events | **Implemented and tested on Stellar** ([`contracts/escrow`](contracts/escrow), 62 tests) |
 | Session contract: `open_session`, `settle_batch`, `close_session`, events (phase 1 of the session design) | **Implemented and tested on Stellar** ([`contracts/session`](contracts/session), 54 tests, plus a cost test on the built Wasm) |
+| Figure contract: `hold`, `answer`, `settle`, events; decided by First Print's oracle | **Implemented and tested on Stellar** ([`contracts/figure`](contracts/figure), 25 tests), **and run on testnet** ([`scripts/figure-cases.sh`](scripts/figure-cases.sh), see [Live on testnet](#live-on-testnet)). Not in the gateway or the SDK yet. |
 | Stellar verdict and session encodings: Ed25519 signer, strict verification, CLI, golden vectors | **Implemented and tested on Stellar** ([`crates/fermata-verdict`](crates/fermata-verdict), 44 tests; [`test-vectors/`](test-vectors)) |
 | TLSNotary attestor: proving, notary, 7 binding checks, predicates, HTTP API, offline re-verification; session calls and batch statements | **Implemented and tested on Stellar** ([`apps/attestor`](apps/attestor): 26 unit tests and two integration tests with real MPC-TLS sessions; its verdicts and its batch statement settle on the contracts in the contract tests) |
 | TypeScript SDK: typed escrow and session clients, verdict and session encodings, registration hashes, holds and session openings, the MPP method (`charge` and `session`) and the x402 scheme, indexer, reconciliation, scores, fee splits | **Implemented and tested on Stellar** ([`packages/sdk`](packages/sdk): 91 tests, plus 19 live tests against a deployment) |
@@ -158,13 +182,28 @@ of [`docs/session-escrow.md`](docs/session-escrow.md#10-phase-1-specification).
 
 ## Live on testnet
 
-**Not deployed yet.** The build environment that produced these milestones cannot reach Stellar
-testnet: its network policy refuses the RPC, Horizon and Friendbot hosts. So nothing here claims a
-testnet deployment, and [`deployments/testnet.json`](deployments/testnet.json) is a placeholder.
-All five scripts ran against a local Stellar network (stellar-core 29.0.0, RPC 29.0.1, protocol 29,
-testnet resource limits) instead, and the CI runs them there on every push.
+**The figure contract is there.** [`scripts/figure-cases.sh`](scripts/figure-cases.sh) deployed
+[`CADNMCNAZQ7YTVU5RVSYKEYDH27WKCYHWYZIRGGIQKV3Z3JGVT7DM7X3`](https://stellar.expert/explorer/testnet/contract/CADNMCNAZQ7YTVU5RVSYKEYDH27WKCYHWYZIRGGIQKV3Z3JGVT7DM7X3)
+on First Print's live oracle on 2026-12-25 and paid for three figures with 1 testnet XLM each:
 
-To deploy and run the cases on testnet, from a machine that reaches it:
+| The agent asks for | The vendor answers | Result | Transactions |
+|---|---|---|---|
+| US growth in Q3 2026, second estimate | 4.3 % | right: the vendor is paid | [b1b5ba9b…](https://stellar.expert/explorer/testnet/tx/b1b5ba9bd1123f42d253560a506859cd0deed024cab2a34d989a513960f1dcce) [ed55d40d…](https://stellar.expert/explorer/testnet/tx/ed55d40dbb878e9c98edb4496920b509117047e02a3cdc81b88957776089f6b4) [d3316a6c…](https://stellar.expert/explorer/testnet/tx/d3316a6c42367df10419456e07d0d65244cf0dc4870ad89fa9009fcdc7cb1d3e) |
+| the same | 3.4 %, the first estimate | out of date: the agent is refunded | [de8130d2…](https://stellar.expert/explorer/testnet/tx/de8130d26b1eaaa422285740129529236c21d8b968e275119463b8e7990866de) [9bbdf891…](https://stellar.expert/explorer/testnet/tx/9bbdf891c0320e385809086f08e678744d9721ef31c4176875a962651a3fd92b) [c0c6781d…](https://stellar.expert/explorer/testnet/tx/c0c6781dc1e83f79cd5a1de94cd6b3d0e1a1842bf1b988738e8c5f95f4a2c3f5) |
+| US jobs added in December 2026, first report, within 50,000 | 75,000, a forecast | waits for the report of January 8, 2027 | [5edb0ce0…](https://stellar.expert/explorer/testnet/tx/5edb0ce02f47e4c7272d1867d6a33d3f34a4aab736e6b8937703713e4ff795e6) [6a473299…](https://stellar.expert/explorer/testnet/tx/6a4732992f354ff95b34dc4532bb0ae3f0787af8e84a24e258395256e880a596) |
+
+The script gives the vendor's answers: it shows the payment, not a data API. Everything is in
+[`deployments/figure-testnet.json`](deployments/figure-testnet.json). With Stellar CLI 30.0.1 on
+Linux, the code in this repository builds to the same Wasm, byte for byte.
+
+**The escrow and the session contract are not deployed there yet.** The build environment that
+produced these milestones could not reach Stellar testnet: its network policy refuses the RPC,
+Horizon and Friendbot hosts. So nothing here claims a testnet deployment of these two, and
+[`deployments/testnet.json`](deployments/testnet.json) is a placeholder. Their five scripts ran
+against a local Stellar network (stellar-core 29.0.0, RPC 29.0.1, protocol 29, testnet resource
+limits) instead, and the CI runs them there on every push.
+
+To deploy these two and run their cases on testnet, from a machine that reaches it:
 
 ```sh
 git clone https://github.com/bilgin-kocak/fermata-stellar && cd fermata-stellar
@@ -322,6 +361,12 @@ FERMATA_VERIFIER_SECRET="$(stellar keys secret fermata-verifier)" \
   a batch settles only with the agent's tickets over its requests and the verifier's statement
   over its results. The deposit stays locked until the session is settled or its deadline has
   passed, and then anyone can return what is left to the agent.
+- **The figure contract** trusts First Print's oracle instead of a verifier. In its current version
+  one person, this repository's author, holds the keys of that oracle's attestors and of its admin.
+  These keys could record a false new figure, which anyone can detect by comparing it with the
+  agency's document, and could hold up or void one that isn't final yet. No key changes a final
+  figure ([its trust model](https://github.com/bilgin-kocak/first-print/blob/main/docs/TRUST_MODEL.md)).
+  Without a final figure by the agreed time, the agent is refunded.
 - **The gateway** runs the attestor, the notary and the relayer in these milestones. It cannot
   move held money or change a hold's terms: the agent's authorization fixes the escrow, the call,
   the service, the request and the amount, and only a verdict or the timeout ends a hold.
@@ -394,6 +439,7 @@ the session contract settles.
 ```
 contracts/escrow/          Soroban port of FermataEscrow (src/tests: the ported suite and more)
 contracts/session/         the session contract: one deposit for many calls, settled in batches
+contracts/figure/          pays for an official figure if First Print's oracle has the same one
 crates/fermata-verdict/    Stellar verdict and session encodings + Ed25519 signer: library and CLI
 apps/attestor/             fermata-attest: TLSNotary prover, notary and verifier, signing for Stellar
                            (its own workspace, Rust 1.95.0)
@@ -408,9 +454,10 @@ test-vectors/              golden vectors and the attestor's real verdicts and s
                            the contracts, the crates and the SDK, plus an independent Python/OpenSSL
                            check
 scripts/                   deploy-testnet.sh, demo-cases.sh, attest-cases.sh, session-cases.sh,
-                           gateway-cases.sh (and lib.sh, lib/tls-proxy.mjs)
+                           gateway-cases.sh, figure-cases.sh (and lib.sh, lib/tls-proxy.mjs)
 predicates/                the demo service's delivery predicate (from Fermata)
-deployments/testnet.json   the testnet deployment (a placeholder until the script runs there)
+deployments/               testnet.json, a placeholder until deploy-testnet.sh runs there, and
+                           figure-testnet.json, written by figure-cases.sh
 docs/                      PORTING_NOTES.md, architecture.md, trust-model.md, security.md, and
                            session-escrow.md (the approved design; phase 1 built)
 ```

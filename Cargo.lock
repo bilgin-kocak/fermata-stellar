@@ -953,6 +953,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "fermata-figure"
+version = "0.1.0"
+dependencies = [
+ "proptest",
+ "soroban-sdk",
+]
+
+[[package]]
 name = "fermata-session"
 version = "0.1.0"
 dependencies = [

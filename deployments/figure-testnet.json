@@ -1,0 +1,46 @@
+{
+  "network": "testnet",
+  "deployed_at": "2026-12-25T10:25:16Z",
+  "figure": {
+    "contract_id": "CADNMCNAZQ7YTVU5RVSYKEYDH27WKCYHWYZIRGGIQKV3Z3JGVT7DM7X3",
+    "wasm_hash": "69b6cb242fa367ed12704617c1ae19bf8a1d7665baa71b9191c0746a2b869b05",
+    "deploy_tx": "85134576b8d6ef0f6d0d7b8dae0df8d95dd9a741e8d0c451a51e17b5eff5b669"
+  },
+  "first_print_oracle": "CBVSDUQG4T45LL46AL756NC4YGAOAWGSFBERFBLZ3JL2EF2F3HO4ADVR",
+  "token": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+  "price": "10000000",
+  "agent": "GCOZNQIBWK75PML237ZSZGCJVCE5BUT3YI42ORGSVMHNOENH3CLFGJYH",
+  "vendor": "GCE43VJ77MEFXI4S6DKNCOQCX3DDF5OK6RLA2VTLQMVYOS6LS7ANAOTY",
+  "cases": [
+    {
+      "name": "right figure",
+      "question": "US real GDP growth in Q3 2026, second estimate",
+      "answer": "4.3 %",
+      "status": "released",
+      "call_id": "a79b8a405c81372420046429aad09c58032316455c6bfa8bb85caf1580f96759",
+      "hold_tx": "b1b5ba9bd1123f42d253560a506859cd0deed024cab2a34d989a513960f1dcce",
+      "answer_tx": "ed55d40dbb878e9c98edb4496920b509117047e02a3cdc81b88957776089f6b4",
+      "settle_tx": "d3316a6c42367df10419456e07d0d65244cf0dc4870ad89fa9009fcdc7cb1d3e"
+    },
+    {
+      "name": "outdated figure",
+      "question": "US real GDP growth in Q3 2026, second estimate",
+      "answer": "3.4 %",
+      "status": "refunded",
+      "call_id": "e7431576f73c441fee9a2b8e74e98f3a82097001475019039ebc26bed49fa5ee",
+      "hold_tx": "de8130d26b1eaaa422285740129529236c21d8b968e275119463b8e7990866de",
+      "answer_tx": "9bbdf891c0320e385809086f08e678744d9721ef31c4176875a962651a3fd92b",
+      "settle_tx": "c0c6781dc1e83f79cd5a1de94cd6b3d0e1a1842bf1b988738e8c5f95f4a2c3f5"
+    },
+    {
+      "name": "forecast",
+      "question": "US jobs added in December 2026, first report, within 50,000",
+      "answer": "75,000",
+      "status": "answered",
+      "call_id": "7faa5785387b4bc7da95495d4d98d0da9550e4fde62d98308a8507b343913215",
+      "hold_tx": "5edb0ce02f47e4c7272d1867d6a33d3f34a4aab736e6b8937703713e4ff795e6",
+      "answer_tx": "6a4732992f354ff95b34dc4532bb0ae3f0787af8e84a24e258395256e880a596",
+      "settle_tx": null
+    }
+  ]
+}
