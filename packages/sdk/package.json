@@ -19,17 +19,17 @@
     "bindings:check": "bash scripts/bindings.sh --check"
   },
   "dependencies": {
-    "@noble/ed25519": "^3.1.0",
-    "@noble/hashes": "^2.2.0",
+    "@noble/ed25519": "^3.3.0",
+    "@noble/hashes": "^2.5.1",
     "@stellar/stellar-sdk": "^16.3.1",
-    "@x402/core": "2.28.0",
+    "@x402/core": "2.35.0",
     "buffer": "6.0.3",
-    "mppx": "0.10.1"
+    "mppx": "0.23.8"
   },
   "devDependencies": {
     "@types/node": "^22.19.0",
-    "@x402/fetch": "2.28.0",
+    "@x402/fetch": "2.35.0",
     "typescript": "~5.9.3",
-    "vitest": "^5.0.4"
+    "vitest": "^5.1.2"
   }
 }
