@@ -1,0 +1,9 @@
+on:
+  push: { paths: [.github/workflows/first-print.yml] }
+  schedule: [{ cron: "15 9 * * *" }]
+  workflow_dispatch:
+permissions: { contents: read, id-token: write }
+jobs:
+  confirm:
+    uses: bilgin-kocak/first-print/.github/workflows/witness.yml@4ed1b2388259f84c4d16c7a04fe3c061b281fff5
+    with: { contract: CCI4QPPNMY7HBZU6BXBYPMIRVRJVDLNKCVTOFLZNGGDVC6C2R2MCCWLI }
